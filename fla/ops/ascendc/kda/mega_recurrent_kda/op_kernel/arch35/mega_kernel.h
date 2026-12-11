@@ -1124,7 +1124,7 @@ private:
             }
         } else {
             // Each core reads its own weight columns once: streaming data must not evict the
-            // reused hidden_states tile from L2. /*R5*/
+            // reused hidden_states tile from L2.
             w.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
         }
         auto x = tla::MakeTensor(a, tla::MakeLayout<Bf, Row>(m, k), Catlass::Arch::PositionGM{});
