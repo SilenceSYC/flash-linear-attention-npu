@@ -918,7 +918,7 @@ private:
     CATLASS_DEVICE uint32_t T01FrameCapacity(uint32_t heads)
     {
         const uint64_t width = uint64_t(heads) * kHeadDim, beta = (uint64_t(heads) + 15) / 16 * 16;
-        const uint64_t bytes = 32768 + 512 * (6 * width + beta);
+        const uint64_t bytes = 32768 + 528 * (6 * width + beta);
         return bytes / (2 * (128 + 5 * width + beta)) / 16 * 16;
     }
     CATLASS_DEVICE bool TryRunSequenceFrames(const Params &p, uint32_t id, uint32_t groups)
