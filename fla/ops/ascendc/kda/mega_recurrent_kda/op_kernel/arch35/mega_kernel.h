@@ -761,7 +761,7 @@ private:
             if (!MxQkv && p.rows <= 16 && n > 128) {
                 MatmulToGm<256, 384, 64, 16>(p.hiddenStates, weight, dest, 0, weightCol, 0, col, stride,
                                                p.rows, p.hidden, n);
-            } else if (p.rows > 256 && p.rows <= 304 /*R1p*/) {
+            } else if (p.rows > 256 && p.rows <= 304) {
                 MatmulToGm<128, 256, 32, 304>(p.hiddenStates, weight, dest, 0, weightCol, 0, col, stride,
                                               p.rows, p.hidden, n);
             } else if (p.rows <= 160 && n <= 96) {
@@ -784,7 +784,7 @@ private:
             }
             AscendC::CrossCoreWaitFlag<0, PIPE_MTE2>(Catlass::Arch::AIC_INTER_BLOCK_BARRIER);
             for (uint32_t h = id; h < p.heads; h += groups) {
-                if (p.rows > 256 && p.rows <= 304 /*R1p*/) {
+                if (p.rows > 256 && p.rows <= 304) {
                     MatmulToGm<128, 128, 32, 304>(p.decayRing, p.decayBWeight,
                                                   planes + uint64_t(3 - SkippedPlanes) * planeRows * width * 2, 0,
                                                   h * 128, 0, h * 128, width, p.rows, 128);
@@ -815,7 +815,7 @@ private:
         }
         constexpr uint32_t waveLimit = 2;
         const uint32_t waves = p.heads < waveLimit ? p.heads : waveLimit;
-        bool overlap = p.rows <= 304 /*R1p*/ && waves == 2;
+        bool overlap = p.rows <= 304 && waves == 2;
         // Short waves with at least one head per Cube can amortize the group notifications.
         const bool grouped = !MxQkv && !SpansTile && !reuseQ && !decayAReady && p.rows <= kSliceRows / 2 &&
                              groups >= HeadGroupReady::kPairReady && p.heads / 2 >= groups;
@@ -884,7 +884,7 @@ private:
                         StreamOutput<304, 128, 32>(p, gated, id, groups);
                     }
                 } else if (!overlap && tick == waves + 1) {
-                    if (p.rows > 256 && p.rows <= 304 /*R1p*/) {
+                    if (p.rows > 256 && p.rows <= 304) {
                         for (uint32_t j = id; j < OutputPanels(p.hidden, 128); j += groups) {
                             MatmulToGm<128, 256, 32, 304>(gated, p.recurrence.outWeight, p.recurrence.output, 0,
                                                           j * 128, 0, j * 128, p.hidden, p.rows, width, PanelWidth(p.hidden, j * 128, 128));
